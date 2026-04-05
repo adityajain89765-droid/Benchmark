@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CreativeBench Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #242736;
+      --border: #2e3248;
+      --text: #e8eaf6;
+      --text-muted: #8b93b8;
+      --accent: #7c6af7;
+      --green: #4caf82;
+      --yellow: #f5c842;
+      --red: #e05c5c;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* ---- Layout ---- */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 28px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    header h1 { font-size: 1.2rem; font-weight: 700; letter-spacing: 0.5px; }
+    header .subtitle { color: var(--text-muted); font-size: 0.85rem; }
+
+    #load-bar {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 16px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.85; }
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--text); }
+
+    #file-input { display: none; }
+
+    main {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 28px 24px;
+    }
+
+    /* ---- Landing ---- */
+    #landing {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 70vh;
+      text-align: center;
+      gap: 20px;
+    }
+    #landing h2 { font-size: 1.6rem; }
+    #landing p { color: var(--text-muted); max-width: 460px; }
+
+    /* ---- Section ---- */
+    .section { margin-bottom: 40px; }
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ---- Cards / grid ---- */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 768px) { .two-col { grid-template-columns: 1fr; } }
+
+    /* ---- Chart containers ---- */
+    .chart-wrap {
+      position: relative;
+      height: 340px;
+    }
+    .chart-wrap-sm {
+      position: relative;
+      height: 260px;
+    }
+
+    /* ---- Heatmap ---- */
+    .heatmap-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    .heatmap-table th, .heatmap-table td {
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    .heatmap-table th {
+      background: var(--surface2);
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+    .heatmap-table td:first-child {
+      text-align: left;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* ---- Controls ---- */
+    .control-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+
+    select, input[type="text"] {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      min-width: 180px;
+    }
+    select:focus, input[type="text"]:focus {
+      outline: 2px solid var(--accent);
+    }
+
+    /* ---- Rankings / badges ---- */
+    .rank-badge {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 4px;
+      padding: 1px 7px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+    .score-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    /* ---- Response viewer ---- */
+    .response-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+    }
+    .response-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .response-card .model-name {
+      font-weight: 700;
+      color: var(--text);
+    }
+    .response-card .score-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .response-text {
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      white-space: pre-wrap;
+      max-height: 240px;
+      overflow-y: auto;
+      background: var(--bg);
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .response-text.expanded { max-height: none; }
+
+    details summary {
+      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      margin-top: 4px;
+    }
+    details summary:hover { color: var(--text); }
+    .reasoning-text {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      margin-top: 6px;
+      font-style: italic;
+    }
+
+    /* ---- Flagged ---- */
+    .flag-item {
+      background: var(--surface2);
+      border: 1px solid #6b3a3a;
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      font-size: 0.85rem;
+    }
+    .flag-item .flag-header {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .flag-tag {
+      background: var(--red);
+      color: #fff;
+      border-radius: 4px;
+      padding: 1px 7px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    /* ---- Toggle chips ---- */
+    .chip-list { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .chip {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: opacity 0.15s;
+      color: #fff;
+    }
+    .chip.off { opacity: 0.35; }
+
+    /* ---- Info bar ---- */
+    #info-bar {
+      background: var(--surface2);
+      border-radius: 8px;
+      padding: 10px 16px;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      margin-bottom: 20px;
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    #info-bar span { color: var(--text); font-weight: 600; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>CreativeBench</h1>
+    <div class="subtitle">LLM Creative Writing Evaluation Dashboard</div>
+  </div>
+  <div id="load-bar">
+    <span id="loaded-label" style="color:var(--text-muted);font-size:0.82rem;"></span>
+    <button class="btn btn-ghost" onclick="document.getElementById('file-input').click()">Load summary.json</button>
+    <input type="file" id="file-input" accept=".json" onchange="loadFile(this)" />
+  </div>
+</header>
+
+<main>
+  <!-- Landing -->
+  <div id="landing">
+    <h2>Load your benchmark results</h2>
+    <p>Run your benchmarks, then open the generated <code>results/summary.json</code> to explore the results.</p>
+    <button class="btn" onclick="document.getElementById('file-input').click()">Choose summary.json</button>
+    <p style="color:var(--text-muted);font-size:0.8rem;">
+      Or place <code>summary.json</code> at <code>results/summary.json</code> and reload the page.
+    </p>
+  </div>
+
+  <!-- Dashboard (hidden until data loaded) -->
+  <div id="dashboard" class="hidden">
+
+    <div id="info-bar"></div>
+
+    <!-- Overall Rankings -->
+    <div class="section">
+      <div class="section-title">Overall Rankings</div>
+      <div class="card">
+        <div class="chart-wrap">
+          <canvas id="chart-overall"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Radar comparison -->
+    <div class="section">
+      <div class="section-title">Dimension Radar</div>
+      <div class="card">
+        <div class="chip-list" id="radar-toggles"></div>
+        <div class="chart-wrap" style="height:420px">
+          <canvas id="chart-radar"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Category Heatmap -->
+    <div class="section">
+      <div class="section-title">Category Heatmap</div>
+      <div class="card" style="overflow-x:auto">
+        <table class="heatmap-table" id="heatmap"></table>
+      </div>
+    </div>
+
+    <!-- Dimension & Category drilldown -->
+    <div class="section two-col">
+      <div class="card">
+        <div class="section-title" style="margin-bottom:12px">By Dimension</div>
+        <div class="control-row">
+          <select id="sel-dimension" onchange="renderDimensionChart()"></select>
+        </div>
+        <div class="chart-wrap-sm">
+          <canvas id="chart-dimension"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="margin-bottom:12px">By Category</div>
+        <div class="control-row">
+          <select id="sel-category" onchange="renderCategoryChart()"></select>
+        </div>
+        <div class="chart-wrap-sm">
+          <canvas id="chart-category"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Response Viewer -->
+    <div class="section">
+      <div class="section-title">Response Viewer</div>
+      <div class="card">
+        <div class="control-row">
+          <select id="sel-prompt" onchange="renderResponseViewer()"></select>
+        </div>
+        <div id="prompt-text" style="color:var(--text-muted);font-size:0.82rem;margin-bottom:14px;padding:10px;background:var(--surface2);border-radius:6px;border:1px solid var(--border);white-space:pre-wrap;"></div>
+        <div class="response-grid" id="response-grid"></div>
+      </div>
+    </div>
+
+    <!-- Flagged Items -->
+    <div class="section">
+      <div class="section-title">Flagged Items <span id="flag-count" style="color:var(--red);font-weight:700;"></span></div>
+      <div id="flagged-list"></div>
+    </div>
+
+  </div><!-- end dashboard -->
+</main>
+
+<script>
+// ============================================================
+// Globals
+// ============================================================
+let DATA = null;
+let CHARTS = {};
+
+const MODEL_COLORS = [
+  '#7c6af7', '#4caf82', '#f5c842', '#e05c5c', '#36b8d6',
+  '#f07c3a', '#a855f7', '#ec4899', '#14b8a6', '#f59e0b',
+];
+
+function modelColor(idx) { return MODEL_COLORS[idx % MODEL_COLORS.length]; }
+
+// ============================================================
+// Loading
+// ============================================================
+async function tryAutoLoad() {
+  try {
+    const resp = await fetch('./results/summary.json');
+    if (!resp.ok) return;
+    const data = await resp.json();
+    initDashboard(data);
+  } catch (_) { /* silent — show landing */ }
+}
+
+function loadFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      initDashboard(data);
+    } catch (err) {
+      alert('Failed to parse JSON: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+}
+
+// ============================================================
+// Init
+// ============================================================
+function initDashboard(data) {
+  DATA = data;
+  document.getElementById('landing').classList.add('hidden');
+  document.getElementById('dashboard').classList.remove('hidden');
+
+  // Destroy any existing charts
+  Object.values(CHARTS).forEach(c => c.destroy());
+  CHARTS = {};
+
+  populateInfoBar();
+  renderOverallChart();
+  renderRadarChart();
+  renderHeatmap();
+  populateDimensionSelector();
+  populateCategorySelector();
+  populatePromptSelector();
+  renderResponseViewer();
+  renderFlagged();
+}
+
+// ============================================================
+// Info bar
+// ============================================================
+function populateInfoBar() {
+  const models = DATA.models.length;
+  const promptCount = DATA.models[0] ? DATA.models[0].prompts.length : 0;
+  const genAt = DATA.generated_at ? new Date(DATA.generated_at).toLocaleString() : 'N/A';
+  document.getElementById('info-bar').innerHTML =
+    `<div>Models: <span>${models}</span></div>` +
+    `<div>Prompts: <span>${promptCount}</span></div>` +
+    `<div>Generated: <span>${genAt}</span></div>` +
+    `<div>Loaded: <span>${document.getElementById('file-input').files[0]?.name || 'summary.json'}</span></div>`;
+  document.getElementById('loaded-label').textContent = 'Loaded';
+}
+
+// ============================================================
+// Overall bar chart
+// ============================================================
+function renderOverallChart() {
+  const models = [...DATA.models].sort((a, b) => (b.overall_score || 0) - (a.overall_score || 0));
+  const ctx = document.getElementById('chart-overall').getContext('2d');
+  CHARTS.overall = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: models.map(m => m.name),
+      datasets: [{
+        label: 'Weighted Score',
+        data: models.map(m => m.overall_score ? +m.overall_score.toFixed(3) : 0),
+        backgroundColor: models.map((_, i) => modelColor(i) + 'cc'),
+        borderColor: models.map((_, i) => modelColor(i)),
+        borderWidth: 1.5,
+        borderRadius: 4,
+      }],
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => ` ${ctx.parsed.x.toFixed(3)}` } },
+      },
+      scales: {
+        x: {
+          min: 0, max: 5,
+          grid: { color: '#2e324844' },
+          ticks: { color: '#8b93b8' },
+        },
+        y: { ticks: { color: '#e8eaf6', font: { weight: '600' } }, grid: { display: false } },
+      },
+    },
+  });
+}
+
+// ============================================================
+// Radar chart
+// ============================================================
+let radarActive = new Set();
+
+function renderRadarChart() {
+  const dims = DATA.rubric.dimensions;
+  radarActive = new Set(DATA.models.map(m => m.id));
+
+  // Build toggle chips
+  const chipList = document.getElementById('radar-toggles');
+  chipList.innerHTML = '';
+  DATA.models.forEach((m, i) => {
+    const chip = document.createElement('div');
+    chip.className = 'chip';
+    chip.style.background = modelColor(i);
+    chip.textContent = m.name;
+    chip.dataset.modelId = m.id;
+    chip.onclick = () => {
+      if (radarActive.has(m.id)) { radarActive.delete(m.id); chip.classList.add('off'); }
+      else { radarActive.add(m.id); chip.classList.remove('off'); }
+      updateRadar();
+    };
+    chipList.appendChild(chip);
+  });
+
+  const ctx = document.getElementById('chart-radar').getContext('2d');
+  CHARTS.radar = new Chart(ctx, {
+    type: 'radar',
+    data: buildRadarData(dims),
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        r: {
+          min: 0, max: 5, ticks: { stepSize: 1, color: '#8b93b8', backdropColor: 'transparent' },
+          grid: { color: '#2e324877' },
+          angleLines: { color: '#2e324877' },
+          pointLabels: {
+            color: '#e8eaf6', font: { size: 12 },
+            callback: (v) => v.replace(/_/g, ' '),
+          },
+        },
+      },
+    },
+  });
+}
+
+function buildRadarData(dims) {
+  const datasets = DATA.models
+    .filter((m, i) => radarActive.has(m.id))
+    .map((m, idx) => {
+      const colorIdx = DATA.models.indexOf(m);
+      return {
+        label: m.name,
+        data: dims.map(d => m.dimension_averages[d] || 0),
+        borderColor: modelColor(colorIdx),
+        backgroundColor: modelColor(colorIdx) + '22',
+        pointBackgroundColor: modelColor(colorIdx),
+        borderWidth: 2,
+        pointRadius: 4,
+      };
+    });
+  return { labels: dims, datasets };
+}
+
+function updateRadar() {
+  const dims = DATA.rubric.dimensions;
+  CHARTS.radar.data = buildRadarData(dims);
+  CHARTS.radar.update();
+}
+
+// ============================================================
+// Category Heatmap
+// ============================================================
+function heatColor(score) {
+  if (score === null || score === undefined) return 'var(--surface2)';
+  const t = Math.max(0, Math.min(1, (score - 1) / 4));
+  if (t < 0.5) {
+    const r = Math.round(224 + (245 - 224) * (t * 2));
+    const g = Math.round(92 + (200 - 92) * (t * 2));
+    const b = Math.round(92 + (66 - 92) * (t * 2));
+    return `rgb(${r},${g},${b})`;
+  } else {
+    const tt = (t - 0.5) * 2;
+    const r = Math.round(245 + (76 - 245) * tt);
+    const g = Math.round(200 + (175 - 200) * tt);
+    const b = Math.round(66 + (130 - 66) * tt);
+    return `rgb(${r},${g},${b})`;
+  }
+}
+
+function renderHeatmap() {
+  const categories = Object.keys(DATA.rankings.by_category || {});
+  const table = document.getElementById('heatmap');
+  table.innerHTML = '';
+
+  // Header
+  const thead = table.createTHead();
+  const hr = thead.insertRow();
+  const thModel = document.createElement('th');
+  thModel.textContent = 'Model';
+  hr.appendChild(thModel);
+  categories.forEach(cat => {
+    const th = document.createElement('th');
+    th.textContent = cat.replace(/_/g, ' ');
+    hr.appendChild(th);
+  });
+  // Overall
+  const thOverall = document.createElement('th');
+  thOverall.textContent = 'Overall';
+  hr.appendChild(thOverall);
+
+  // Body
+  const tbody = table.createTBody();
+  DATA.models.forEach((m, i) => {
+    const tr = tbody.insertRow();
+    const tdName = tr.insertCell();
+    tdName.innerHTML = `<span class="rank-badge">#${i+1}</span>${m.name}`;
+
+    categories.forEach(cat => {
+      const td = tr.insertCell();
+      const score = m.category_scores[cat];
+      td.textContent = score !== null && score !== undefined ? score.toFixed(2) : '—';
+      td.style.background = heatColor(score);
+      td.style.color = score > 3 ? '#0f1117' : '#e8eaf6';
+    });
+
+    const tdOverall = tr.insertCell();
+    const os = m.overall_score;
+    tdOverall.textContent = os !== null && os !== undefined ? os.toFixed(3) : '—';
+    tdOverall.style.background = heatColor(os);
+    tdOverall.style.color = os > 3 ? '#0f1117' : '#e8eaf6';
+    tdOverall.style.fontWeight = '700';
+  });
+}
+
+// ============================================================
+// Dimension Chart
+// ============================================================
+function populateDimensionSelector() {
+  const sel = document.getElementById('sel-dimension');
+  sel.innerHTML = DATA.rubric.dimensions.map(d =>
+    `<option value="${d}">${d.replace(/_/g, ' ')}</option>`
+  ).join('');
+  renderDimensionChart();
+}
+
+function renderDimensionChart() {
+  const dim = document.getElementById('sel-dimension').value;
+  const models = [...DATA.models].sort(
+    (a, b) => (b.dimension_averages[dim] || 0) - (a.dimension_averages[dim] || 0)
+  );
+  const ctx = document.getElementById('chart-dimension').getContext('2d');
+  if (CHARTS.dimension) CHARTS.dimension.destroy();
+  CHARTS.dimension = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: models.map(m => m.name),
+      datasets: [{
+        label: dim.replace(/_/g, ' '),
+        data: models.map(m => m.dimension_averages[dim] ? +m.dimension_averages[dim].toFixed(3) : 0),
+        backgroundColor: models.map((m, i) => {
+          const idx = DATA.models.findIndex(x => x.id === m.id);
+          return modelColor(idx) + 'cc';
+        }),
+        borderColor: models.map((m) => {
+          const idx = DATA.models.findIndex(x => x.id === m.id);
+          return modelColor(idx);
+        }),
+        borderWidth: 1.5,
+        borderRadius: 4,
+      }],
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { min: 0, max: 5, grid: { color: '#2e324844' }, ticks: { color: '#8b93b8' } },
+        y: { ticks: { color: '#e8eaf6' }, grid: { display: false } },
+      },
+    },
+  });
+}
+
+// ============================================================
+// Category Chart
+// ============================================================
+function populateCategorySelector() {
+  const cats = Object.keys(DATA.rankings.by_category || {});
+  const sel = document.getElementById('sel-category');
+  sel.innerHTML = cats.map(c =>
+    `<option value="${c}">${c.replace(/_/g, ' ')}</option>`
+  ).join('');
+  renderCategoryChart();
+}
+
+function renderCategoryChart() {
+  const cat = document.getElementById('sel-category').value;
+  const models = [...DATA.models].sort(
+    (a, b) => (b.category_scores[cat] || 0) - (a.category_scores[cat] || 0)
+  );
+  const ctx = document.getElementById('chart-category').getContext('2d');
+  if (CHARTS.category) CHARTS.category.destroy();
+  CHARTS.category = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: models.map(m => m.name),
+      datasets: [{
+        label: cat.replace(/_/g, ' '),
+        data: models.map(m => m.category_scores[cat] ? +m.category_scores[cat].toFixed(3) : 0),
+        backgroundColor: models.map((m) => {
+          const idx = DATA.models.findIndex(x => x.id === m.id);
+          return modelColor(idx) + 'cc';
+        }),
+        borderColor: models.map((m) => {
+          const idx = DATA.models.findIndex(x => x.id === m.id);
+          return modelColor(idx);
+        }),
+        borderWidth: 1.5,
+        borderRadius: 4,
+      }],
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { min: 0, max: 5, grid: { color: '#2e324844' }, ticks: { color: '#8b93b8' } },
+        y: { ticks: { color: '#e8eaf6' }, grid: { display: false } },
+      },
+    },
+  });
+}
+
+// ============================================================
+// Response Viewer
+// ============================================================
+function populatePromptSelector() {
+  if (!DATA.models[0]) return;
+  const prompts = DATA.models[0].prompts;
+  const sel = document.getElementById('sel-prompt');
+  sel.innerHTML = prompts.map(p =>
+    `<option value="${p.prompt_id}">[${p.category.replace(/_/g,' ')}] ${p.prompt_id}</option>`
+  ).join('');
+}
+
+function renderResponseViewer() {
+  const promptId = document.getElementById('sel-prompt').value;
+  if (!promptId) return;
+
+  // Show prompt text
+  let promptText = '';
+  const firstModel = DATA.models[0];
+  if (firstModel) {
+    const pe = firstModel.prompts.find(p => p.prompt_id === promptId);
+    // We don't store the raw prompt text in summary, show placeholder
+    promptText = pe ? `Category: ${pe.category}\nPrompt ID: ${pe.prompt_id}` : '';
+  }
+  document.getElementById('prompt-text').textContent = promptText;
+
+  const grid = document.getElementById('response-grid');
+  grid.innerHTML = '';
+
+  DATA.models.forEach((model, mi) => {
+    const pe = model.prompts.find(p => p.prompt_id === promptId);
+    if (!pe) return;
+
+    const card = document.createElement('div');
+    card.className = 'response-card';
+    card.style.borderTop = `3px solid ${modelColor(mi)}`;
+
+    const scores = pe.scores || {};
+    const dimPills = DATA.rubric.dimensions.map(d => {
+      const v = scores[d];
+      return `<span class="score-pill" style="background:${modelColor(mi)}33;color:${modelColor(mi)}">${d.replace(/_/g,' ').slice(0,4)} ${v !== null && v !== undefined ? v.toFixed(1) : '?'}</span>`;
+    }).join('');
+
+    const totalScore = pe.weighted_total !== null && pe.weighted_total !== undefined
+      ? pe.weighted_total.toFixed(3) : 'N/A';
+
+    const flagTag = pe.flagged ? `<span class="flag-tag">FLAGGED</span>` : '';
+
+    // Judge reasoning
+    let reasoningHtml = '';
+    if (pe.judge_reasoning && Object.keys(pe.judge_reasoning).length > 0) {
+      const entries = Object.entries(pe.judge_reasoning).map(([judge, text]) =>
+        `<div><strong>${judge}:</strong> ${text}</div>`
+      ).join('');
+      reasoningHtml = `<details><summary>Judge reasoning</summary><div class="reasoning-text">${entries}</div></details>`;
+    }
+
+    const responseText = pe.full_response || pe.response_preview || '(no response)';
+    const responseId = `resp-${mi}-${promptId}`;
+
+    card.innerHTML = `
+      <div class="model-name" style="color:${modelColor(mi)}">${model.name}</div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <strong>Score: ${totalScore}/5</strong> ${flagTag}
+      </div>
+      <div class="score-row">${dimPills}</div>
+      <div class="response-text" id="${responseId}">${escapeHtml(responseText)}</div>
+      <button class="btn btn-ghost" style="font-size:0.75rem;padding:4px 10px;" onclick="toggleExpand('${responseId}', this)">Expand</button>
+      ${reasoningHtml}
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function toggleExpand(id, btn) {
+  const el = document.getElementById(id);
+  el.classList.toggle('expanded');
+  btn.textContent = el.classList.contains('expanded') ? 'Collapse' : 'Expand';
+}
+
+function escapeHtml(text) {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+// ============================================================
+// Flagged Items
+// ============================================================
+function renderFlagged() {
+  const flaggedList = document.getElementById('flagged-list');
+  flaggedList.innerHTML = '';
+  const flagged = [];
+
+  DATA.models.forEach(model => {
+    model.prompts.forEach(pe => {
+      if (pe.flagged) {
+        flagged.push({ model, pe });
+      }
+    });
+  });
+
+  document.getElementById('flag-count').textContent =
+    flagged.length > 0 ? `(${flagged.length})` : '';
+
+  if (flagged.length === 0) {
+    flaggedList.innerHTML = '<div style="color:var(--text-muted);font-style:italic">No flagged items — judges agreed on all evaluations.</div>';
+    return;
+  }
+
+  flagged.forEach(({ model, pe }) => {
+    const modelIdx = DATA.models.findIndex(m => m.id === model.id);
+    const div = document.createElement('div');
+    div.className = 'flag-item';
+    const scoreStr = pe.weighted_total !== null ? pe.weighted_total.toFixed(3) : 'N/A';
+    div.innerHTML = `
+      <div class="flag-header">
+        <span class="flag-tag">FLAGGED</span>
+        <strong style="color:${modelColor(modelIdx)}">${model.name}</strong>
+        <span style="color:var(--text-muted)">×</span>
+        <span>${pe.prompt_id}</span>
+        <span style="color:var(--text-muted)">(${pe.category})</span>
+        <span style="margin-left:auto;color:var(--text-muted)">Score: ${scoreStr}</span>
+      </div>
+      <div style="color:var(--text-muted);font-size:0.8rem">
+        Judges disagreed significantly on at least one dimension. Manual review recommended.
+      </div>
+    `;
+    flaggedList.appendChild(div);
+  });
+}
+
+// ============================================================
+// Boot
+// ============================================================
+tryAutoLoad();
+</script>
+</body>
+</html>

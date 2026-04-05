@@ -1,0 +1,84 @@
+rubric:
+  dimensions:
+    - name: originality
+      description: "How fresh, surprising, and non-generic is the output?"
+      scoring:
+        1: "Generic LLM slop — could be any model's default output. Clichéd, predictable."
+        2: "Mostly predictable with one or two small twists. Feels templated."
+        3: "Some fresh ideas or angles mixed with expected/clichéd elements."
+        4: "Noticeably creative — unexpected approaches, vivid details, or surprising turns."
+        5: "Genuinely surprising. Would impress a skilled human writer. Feels like it came from a specific creative mind, not a model."
+
+    - name: voice_and_style
+      description: "How well does the output control tone, voice, and stylistic register? If a specific voice was requested, does it nail it?"
+      scoring:
+        1: "Default assistant-speak. No distinct voice. Reads like generic AI output."
+        2: "Attempts a voice but drifts into default tone. Inconsistent register."
+        3: "Recognizable voice that holds for most of the output but slips occasionally."
+        4: "Strong, consistent voice throughout. Stylistic choices feel deliberate."
+        5: "Masterful voice control — the style IS the content. Every word choice reinforces the voice."
+
+    - name: coherence_and_structure
+      description: "Is the output well-organized? Does it flow logically? Does the structure serve the content?"
+      scoring:
+        1: "Rambling, disorganized, or structurally incoherent. Hard to follow."
+        2: "Basic structure but awkward transitions or illogical ordering."
+        3: "Competent organization. Reads fine but structure is unremarkable."
+        4: "Well-structured with purposeful flow. Structure enhances the content."
+        5: "Structure is elegant and intentional. Pacing, transitions, and organization feel crafted."
+
+    - name: depth_of_thought
+      description: "Does the output engage with nuance, complexity, and genuine insight? Or does it stay surface-level?"
+      scoring:
+        1: "Surface-level only. States obvious things. No genuine insight."
+        2: "Touches on deeper ideas but doesn't develop them. Shallow treatment."
+        3: "Some genuine insight or nuance, mixed with surface-level content."
+        4: "Thoughtful engagement with complexity. Shows real understanding or novel perspective."
+        5: "Intellectually rich. Offers insights that make you think differently about the topic."
+
+    - name: instruction_adherence
+      description: "Did the output follow all explicit instructions, constraints, and requirements in the prompt?"
+      scoring:
+        1: "Ignored most constraints. Output barely relates to what was asked."
+        2: "Followed the general direction but missed several specific requirements."
+        3: "Hit most requirements but missed or loosely interpreted 1-2 constraints."
+        4: "Followed all explicit instructions accurately."
+        5: "Followed all instructions AND interpreted ambiguous requirements in the best possible way."
+
+  # Weights for computing overall score (must sum to 1.0)
+  weights:
+    originality: 0.25
+    voice_and_style: 0.25
+    coherence_and_structure: 0.15
+    depth_of_thought: 0.20
+    instruction_adherence: 0.15
+
+  # Judge configuration
+  judge_config:
+    judges:
+      - provider: anthropic
+        model_string: "claude-opus-4-20250514"
+        api_key_env: ANTHROPIC_API_KEY
+      - provider: openai
+        model_string: "gpt-4o"
+        api_key_env: OPENAI_API_KEY
+    disagreement_threshold: 2  # Flag for manual review if judges differ by this much on any dimension
+    judge_system_prompt: |
+      You are an expert creative writing evaluator. You will be given a prompt and a model's response to that prompt.
+
+      Score the response on each of the following dimensions using a 1-5 scale.
+
+      {dimensions_block}
+
+      Also consider these specific constraints for this prompt:
+      {constraints}
+
+      Respond in EXACTLY this JSON format and nothing else:
+      {
+        "originality": <1-5>,
+        "voice_and_style": <1-5>,
+        "coherence_and_structure": <1-5>,
+        "depth_of_thought": <1-5>,
+        "instruction_adherence": <1-5>,
+        "reasoning": "<2-3 sentence justification covering your key observations>"
+      }

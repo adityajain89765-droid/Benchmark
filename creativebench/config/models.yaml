@@ -1,0 +1,72 @@
+models:
+  - id: claude-sonnet-4
+    name: "Claude Sonnet 4"
+    provider: anthropic
+    model_string: "claude-sonnet-4-20250514"
+    api_key_env: ANTHROPIC_API_KEY
+    params:
+      max_tokens: 2048
+      temperature: 0.7
+
+  - id: claude-opus-4
+    name: "Claude Opus 4"
+    provider: anthropic
+    model_string: "claude-opus-4-20250514"
+    api_key_env: ANTHROPIC_API_KEY
+    params:
+      max_tokens: 2048
+      temperature: 0.7
+
+  - id: gpt-4o
+    name: "GPT-4o"
+    provider: openai
+    model_string: "gpt-4o"
+    api_key_env: OPENAI_API_KEY
+    params:
+      max_tokens: 2048
+      temperature: 0.7
+
+  - id: gemini-2.5-pro
+    name: "Gemini 2.5 Pro"
+    provider: google
+    model_string: "gemini-2.5-pro-preview-03-25"
+    api_key_env: GOOGLE_API_KEY
+    params:
+      max_tokens: 2048
+      temperature: 0.7
+
+  - id: llama-3.1-70b
+    name: "Llama 3.1 70B"
+    provider: together
+    model_string: "meta-llama/Meta-Llama-3.1-70B-Instruct-Turbo"
+    api_key_env: TOGETHER_API_KEY
+    params:
+      max_tokens: 2048
+      temperature: 0.7
+
+  - id: mistral-large
+    name: "Mistral Large"
+    provider: openrouter
+    model_string: "mistralai/mistral-large-latest"
+    api_key_env: OPENROUTER_API_KEY
+    params:
+      max_tokens: 2048
+      temperature: 0.7
+
+  - id: qwen-2.5-72b
+    name: "Qwen 2.5 72B"
+    provider: together
+    model_string: "Qwen/Qwen2.5-72B-Instruct-Turbo"
+    api_key_env: TOGETHER_API_KEY
+    params:
+      max_tokens: 2048
+      temperature: 0.7
+
+  - id: deepseek-v3
+    name: "DeepSeek V3"
+    provider: openrouter
+    model_string: "deepseek/deepseek-chat-v3-0324"
+    api_key_env: OPENROUTER_API_KEY
+    params:
+      max_tokens: 2048
+      temperature: 0.7

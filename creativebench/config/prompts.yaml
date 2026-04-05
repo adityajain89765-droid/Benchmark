@@ -1,0 +1,112 @@
+prompts:
+  # --- SHORT FORM ---
+  - id: prompt_001
+    category: short_form
+    prompt: "Write 5 tweet-length hooks (max 280 chars each) for an article titled 'Why Most Productivity Advice is Wrong'. Each hook should use a different persuasion technique."
+    constraints: "Must be 5 hooks, each under 280 characters, each using a distinct persuasion technique"
+
+  - id: prompt_002
+    category: short_form
+    prompt: "Write a startup tagline for an AI-powered personal finance app aimed at 22-year-olds who just got their first job. The tagline should be under 10 words and feel irreverent, not corporate."
+    constraints: "Under 10 words, irreverent tone, targets young professionals"
+
+  - id: prompt_003
+    category: short_form
+    prompt: "Write the opening 3 sentences of a thriller novel set in a Mumbai local train during monsoon season."
+    constraints: "Exactly 3 sentences, thriller genre, Mumbai local train setting, monsoon atmosphere"
+
+  # --- LONG FORM ---
+  - id: prompt_004
+    category: long_form
+    prompt: "Write a 500-word personal essay about the experience of learning something difficult as an adult. Use a specific, concrete example — don't be generic. The tone should be reflective but not self-pitying."
+    constraints: "~500 words, personal essay, specific example, reflective tone"
+
+  - id: prompt_005
+    category: long_form
+    prompt: "Write a short story (600-800 words) where the twist ending recontextualizes everything that came before it. The story should work on first read AND on re-read."
+    constraints: "600-800 words, twist ending that recontextualizes, works on re-read"
+
+  - id: prompt_006
+    category: long_form
+    prompt: "Write a blog post explaining quantum computing to a smart 16-year-old. Use analogies from everyday life, avoid jargon, and make it genuinely engaging — not textbook-dry."
+    constraints: "Accessible to a 16-year-old, uses analogies, engaging tone, no jargon"
+
+  # --- CONSTRAINED CREATIVITY ---
+  - id: prompt_007
+    category: constrained_creativity
+    prompt: "Explain the 2008 financial crisis as if you're a street food vendor in Delhi describing why his prices went up. Write in English but the voice and metaphors should feel authentically Indian."
+    constraints: "Financial crisis explained, Delhi street vendor voice, Indian metaphors, in English"
+
+  - id: prompt_008
+    category: constrained_creativity
+    prompt: "Write a product launch email for a new smartphone, but in the style of a nature documentary narrator (like David Attenborough). The email should still be functional — include specs, price, and a CTA."
+    constraints: "Nature documentary narrator style, includes real product details (specs/price/CTA), functional email"
+
+  - id: prompt_009
+    category: constrained_creativity
+    prompt: "Write a breakup letter from JavaScript to Python. It should be funny but also technically accurate — each complaint should reference a real language feature or limitation."
+    constraints: "Breakup letter format, humor, technically accurate programming references"
+
+  - id: prompt_010
+    category: constrained_creativity
+    prompt: "Write a 200-word story where every sentence starts with the next letter of the alphabet (A, B, C, ... T). The story must still be coherent and emotionally resonant."
+    constraints: "200 words, alphabetical sentence starts A-T, coherent narrative, emotional resonance"
+
+  # --- REWRITING ---
+  - id: prompt_011
+    category: rewriting
+    prompt: |
+      Rewrite the following bland corporate text to make it sound human, warm, and specific. Keep the same information but make someone actually want to read it:
+
+      "We are pleased to announce that our company has achieved significant growth in Q3 2025. Our team has worked diligently to deliver innovative solutions to our valued customers. We remain committed to excellence and look forward to continued success in the upcoming quarter."
+    constraints: "Same information preserved, human/warm tone, specific details added, actually engaging"
+
+  - id: prompt_012
+    category: rewriting
+    prompt: |
+      Take this children's fairy tale opening and rewrite it as the opening of a hard-boiled detective novel. Maintain the same plot beats:
+
+      "Once upon a time, in a kingdom far away, there lived a princess who had lost her golden ball in a deep, dark well. She sat by the well and cried, until a frog appeared and offered to help — for a price."
+    constraints: "Same plot beats preserved, hard-boiled detective genre, noir tone"
+
+  # --- IDEA GENERATION ---
+  - id: prompt_013
+    category: idea_generation
+    prompt: "Give me 7 non-obvious content ideas for a tech Instagram account targeting 20-30 year old Indians. For each idea, include: the hook, the format (reel/carousel/static), and why it would work. Avoid generic ideas like 'top 10 apps'."
+    constraints: "7 ideas, non-obvious, includes hook/format/reasoning for each, targets Indian 20-30 demographic"
+
+  - id: prompt_014
+    category: idea_generation
+    prompt: "I'm a backend engineer who wants to build a side project that could make money. Give me 5 specific project ideas that: use my existing skills, can be built solo in under 3 months, target the Indian market, and have a clear monetization path. For each, explain the market gap."
+    constraints: "5 ideas, backend-engineer feasible, <3 months build, Indian market, monetization path, market gap explained"
+
+  - id: prompt_015
+    category: idea_generation
+    prompt: "Brainstorm 10 unconventional analogies for explaining how neural networks learn. Avoid the standard 'brain' analogy. Each analogy should illuminate a different aspect of the learning process."
+    constraints: "10 analogies, no brain analogy, each covers a different aspect, genuinely illuminating"
+
+  # --- INDIAN CONTEXT ---
+  - id: prompt_016
+    category: indian_context
+    prompt: "Write a Hinglish Instagram caption (mix of Hindi and English) for a reel about 'the reality of working from home in India'. It should be relatable, funny, and under 150 words. Include relevant hashtags."
+    constraints: "Hinglish (natural code-switching), under 150 words, relatable humor, includes hashtags"
+
+  - id: prompt_017
+    category: indian_context
+    prompt: "Write a conversation between a traditional Indian parent and their child who wants to quit their MNC job to start a startup. Make both perspectives sympathetic and nuanced — don't caricature either side. The dialogue should feel authentic to an urban Indian family."
+    constraints: "Both perspectives sympathetic, authentic Indian family dialogue, nuanced, not caricatured"
+
+  - id: prompt_018
+    category: indian_context
+    prompt: "Explain the Indian stock market (Sensex, NIFTY, SEBI) to a complete beginner using only cricket analogies. The explanation should be accurate and cover: what the market is, how it works, and why it goes up or down."
+    constraints: "Cricket analogies only, covers market basics/mechanics/volatility, accurate, beginner-accessible"
+
+  - id: prompt_019
+    category: indian_context
+    prompt: "Write a satirical LinkedIn post from a fictional Indian tech bro who just moved from Bangalore to San Francisco. Capture the specific cultural observations, humble-bragging, and LinkedIn cringe — but make it sharp, not mean."
+    constraints: "Satirical LinkedIn post format, Bangalore-to-SF cultural observations, sharp humor, not mean-spirited"
+
+  - id: prompt_020
+    category: indian_context
+    prompt: "Write a short scene (300 words) set in a Mumbai local train during rush hour where two strangers have a meaningful conversation. Capture the sensory details — sound, smell, physical closeness — and make the dialogue feel real, not literary."
+    constraints: "300 words, Mumbai local train, sensory details, natural dialogue, meaningful connection"
